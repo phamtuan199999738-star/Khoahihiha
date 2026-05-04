@@ -1,0 +1,69 @@
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+
+-- Create GUI
+local screenGui = Instance.new("ScreenGui")
+screenGui.Parent = player:WaitForChild("PlayerGui")
+
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 200, 0, 120)
+frame.Position = UDim2.new(0, 20, 0.5, -60)
+frame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+frame.Parent = screenGui
+
+-- Toggle button
+local button = Instance.new("TextButton")
+button.Size = UDim2.new(1, -20, 0, 40)
+button.Position = UDim2.new(0, 10, 0, 20)
+button.Text = "Highlight: OFF"
+button.Parent = frame
+
+local enabled = false
+
+-- Highlight function
+local function highlightPlayer(plr)
+    if plr == player then return end
+    if plr.Character then
+        if not plr.Character:FindFirstChild("Highlight") then
+            local h = Instance.new("Highlight")
+            h.FillColor = Color3.fromRGB(255, 0, 0)
+            h.OutlineColor = Color3.fromRGB(255, 255, 255)
+            h.Parent = plr.Character
+        end
+    end
+end
+
+local function removeHighlight(plr)
+    if plr.Character then
+        local h = plr.Character:FindFirstChild("Highlight")
+        if h then
+            h:Destroy()
+        end
+    end
+end
+
+-- Button click
+button.MouseButton1Click:Connect(function()
+    enabled = not enabled
+
+    if enabled then
+        button.Text = "Highlight: ON"
+        for _, plr in pairs(Players:GetPlayers()) do
+            highlightPlayer(plr)
+        end
+    else
+        button.Text = "Highlight: OFF"
+        for _, plr in pairs(Players:GetPlayers()) do
+            removeHighlight(plr)
+        end
+    end
+end)
+
+-- When new players join
+Players.PlayerAdded:Connect(function(plr)
+    plr.CharacterAdded:Connect(function()
+        if enabled then
+            highlightPlayer(plr)
+        end
+    end)
+end)
